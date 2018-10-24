@@ -6,6 +6,40 @@ A solução pode ser observada na seguinte imagem abaixo:
 
 ![](images/software_architecture_v2.png)
 
+Conforme pode-se observar pela imagem, a solução proposta consiste em módulos desenvolvidos pela equipe e comunicação entre eles e com sistemas já existentes.
+
+Os sistemas já existentes que serão integrados a solução são representados na imagem pelos blocos:
+- Satellite APIs
+- video-io
+
+
+Os subsistemas desenvolvido pela equipe de software consiste dos seguintes módulos:
+- sunflower [HTTP server].
+- User: Front-end da aplicação.
+- Middleware [ESP integration]
+- message_broker [ESP integration]
+- ESP32
+
+O elemento central do sistema é o **sunflower [HTTP server]**, um servidor HTTP que:
+- Recebe um *input* do usuário informando para qual satélite o sistema mecânico deve apontar.
+- Consulta, via API, informações relacionadas a posição de determinado satélite (**Satellite APIs**), como o TLE.
+- Transmite as informações atualizadas referentes aos satélites para o módulo **Local satellite tracking estimator**.
+O módulo **Local satellite tracking estimator** é capaz de estimar a localização futura de um satélite e converter isso para ângulos, que caracterizam o movimento a ser executado.
+- O servidor HTTP recebe esses ângulos que determinam qual o movimento a ser feito pelo sistema mecânico para apontar para a posição desejada e utiliza o **middleware [ESP integration]** para converter a informação para uma mensagem (string) padronizada que o  ESP32 entenda.
+- Esta mensagem é publicada no **message_broker [ESP integration]**
+- O controle do braço mecânico também pode manual. O caminho dos dados é equivalente ao que foi descrito anteriormente, porém não é utilizado o sistema de estimativa local.
+- Ele também recebe dados de sensores publicados pelo ESP32 através do **message_broker [ESP integration]**.
+
+
+O usuário interage com o bloco **User** (Front-end da aplicação). Este subsistema é responsável por:
+- Interação com usuário, possibilitando o controle do sistema e  facilitando a visualização de dados relevantes.
+- Interação com os endpoints do **sunflower [HTTP server]**.
+- Visualização do streaming de vídeo.
+
+
+Outro subsistema essencial para a solução é o **ESP32**. Ele envia informações de sensores para o *HTTP server* e recebe informações relacionadas ao movimento mecânico do braço via *broker*.
+
+
 ## Protocolos de comunicação
 
 ### HTTP
